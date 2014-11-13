@@ -834,6 +834,11 @@ func handleFBlock(ctx *web.Context, hashStr string) {
 	fBlock, _ := db.FetchFBlockByHash(hash)
 	fbBatch, _ := db.FetchFBBatchByHash(hash)
 	
+	for _, fbEntry := range fBlock.FBEntries {
+		fbHash, _ := db.FetchEBHashByMR(fbEntry.MerkleRoot)
+		fbEntry.SetHash(fbHash.Bytes)
+	}
+	
 	if fbBatch != nil {
 		fbBatchStatus = "existing"
 	}
