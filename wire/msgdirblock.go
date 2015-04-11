@@ -5,12 +5,13 @@
 package wire
 
 import (
-	"github.com/FactomProject/FactomCode/common"
 	"io"
+
+	"github.com/FactomProject/FactomCode/common"
 )
 
-// MsgRevealEntry implements the Message interface and represents a factom
-// Reveal-Entry message.  It is used by client to reveal the entry.
+// MsgDirBlock implements the Message interface and represents a factom
+// DBlock message.  It is used by client to reveal the entry.
 type MsgDirBlock struct {
 	DBlk *common.DBlock
 }
@@ -62,7 +63,7 @@ func (msg *MsgDirBlock) MaxPayloadLength(pver uint32) uint32 {
 	return MaxAppMsgPayload
 }
 
-// NewMsgInv returns a new bitcoin inv message that conforms to the Message
+// NewMsgDirBlock returns a new bitcoin inv message that conforms to the Message
 // interface.  See MsgInv for details.
 func NewMsgDirBlock() *MsgDirBlock {
 	return &MsgDirBlock{}
