@@ -17,14 +17,16 @@ type tst struct {
 	value string
 }
 
+const dbpath = "/tmp/ldb9"
+
 func main() {
 
 	ro := &opt.ReadOptions{}
 	//wo := &opt.WriteOptions{}
 	opts := &opt.Options{}
 
-	ldb, err := leveldb.OpenFile("/tmp/ldb9", opts)
-	fmt.Println("started db from /tmp/ldb9")
+	ldb, err := leveldb.OpenFile(dbpath, opts)
+	fmt.Println("started db from ", dbpath)
 	if err != nil {
 		fmt.Printf("db open failed %v\n", err)
 		return
