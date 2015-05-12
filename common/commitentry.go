@@ -49,14 +49,10 @@ func (c *CommitEntry) MarshalBinary() ([]byte, error) {
 	}
 
 	// 6 byte MilliTime
-	if _, err := buf.Write(c.MilliTime[:]); err != nil {
-		return buf.Bytes(), err
-	}
+	buf.Write(c.MilliTime[:])
 
 	// 32 byte Entry Hash
-	if _, err := buf.Write(c.EntryHash.Bytes); err != nil {
-		return buf.Bytes(), err
-	}
+	buf.Write(c.EntryHash.Bytes)
 
 	// 1 byte number of Entry Credits
 	if err := binary.Write(buf, binary.BigEndian, c.Credits); err != nil {
@@ -64,16 +60,16 @@ func (c *CommitEntry) MarshalBinary() ([]byte, error) {
 	}
 
 	// 32 byte Public Key
-	if _, err := buf.Write(c.ECPubKey[:]); err != nil {
-		return buf.Bytes(), err
-	}
+	buf.Write(c.ECPubKey[:])
 
 	// 64 byte Signature
-	if _, err := buf.Write(c.Sig[:]); err != nil {
-		return buf.Bytes(), err
-	}
+	buf.Write(c.Sig[:])
 
 	return buf.Bytes(), nil
+}
+
+func (c *CommitEntry) Type() byte {
+	return ECIDEntryCommit
 }
 
 func (c *CommitEntry) UnmarshalBinary(d []byte) (err error) {
