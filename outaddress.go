@@ -7,42 +7,17 @@
 
 package simplecoin
 
-import (
-    "bytes"
-)
-
 type IOutAddress interface {
-    IBlock
-    GetAmount() uint64
-    GetAddress() IAddress
+   ITransAddress
 }
 
 type OutAddress struct {
-    IOutAddress
-    amount      uint64
-    address     IAddress
+    TransAddress
 }
 
-func (oa OutAddress) GetAmount() uint64 {
-    return oa.amount
+func (oa OutAddress)GetName() string {
+    return "out"
 }
-
-func (oa OutAddress) GetAddress() IAddress {
-    return oa.address
-}
-
-func (oa OutAddress) MarshalText() ([]byte, error) {
-    var out bytes.Buffer
-
-    out.WriteString("out   ")
-    WriteNumber64(&out, oa.amount)
-    out.WriteString(" ")
-    
-    text, _ := oa.address.MarshalText()
-    out.Write(text)
-    
-    return out.Bytes(), nil
-}    
 
 /******************************
  * Helper functions
