@@ -32,6 +32,23 @@ func Test_create_walletentry(test *testing.T) {
     
     we.SetRCD(rcd)
     we.AddKey(pub,pri)
-    we.SetName(name)
-
+    we.SetName([]byte(name))
+    
+    data,err := we.MarshalBinary()
+    if err != nil {
+        test.Fail()
+    } 
+    
+    w2 := new(WalletEntry)
+        
+    data, err = w2.UnmarshalBinaryData(data)
+    if err != nil {
+        test.Fail()
+    }
+ 
+    if !we.IsEqual(w2) { test.Fail() }
 }
+
+
+
+
