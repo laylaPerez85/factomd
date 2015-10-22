@@ -43,8 +43,7 @@ var _ interfaces.BinaryMarshallable = (*TestData)(nil)
 var dbFilename string = "boltTest.db"
 
 func TestPutGetDelete(t *testing.T) {
-	m := new(BoltDB)
-	m.Init(nil, dbFilename)
+	m := NewBoltDB(nil, dbFilename)
 	defer CleanupTest(t, m)
 
 	key := []byte("key")
@@ -86,8 +85,7 @@ func TestPutGetDelete(t *testing.T) {
 }
 
 func TestMultiValue(t *testing.T) {
-	m := new(BoltDB)
-	m.Init(nil, dbFilename)
+	m := NewBoltDB(nil, dbFilename)
 	defer CleanupTest(t, m)
 
 	bucket := []byte("bucket")
