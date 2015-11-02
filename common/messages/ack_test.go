@@ -11,11 +11,6 @@ import (
 	"testing"
 )
 
-func Test(t *testing.T) {
-	ack := new(Ack)
-	t.Log(ack.String())
-}
-
 func TestMarshalUnmarshalAck(t *testing.T) {
 	ack := newAck()
 	hex, err := ack.MarshalBinary()
