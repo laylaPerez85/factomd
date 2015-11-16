@@ -6,7 +6,7 @@ package interfaces
 
 import ()
 
-type IEntryCreditBlock interface {
+type IEntryBlock interface {
 	Printable
 	DatabaseBatchable
 }
