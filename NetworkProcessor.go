@@ -35,7 +35,7 @@ netloop:
 			if ok {
 				//log.Printf("NetworkIn: %s\n", spew.Sdump(msg))
 				if state.PrintType(msg.Type()) {
-					log.Printf("Ignored: NetworkIn: %s\n", msg.String())
+					//log.Printf("Ignored: NetworkIn: %s\n", msg.String())
 				}
 				state.InMsgQueue() <- msg
 				continue netloop
@@ -49,7 +49,7 @@ netloop:
 				var _ = msg
 				//log.Printf("NetworkOut: %s\n", msg.String())
 				if state.PrintType(msg.Type()) {
-					log.Printf("Ignored: NetworkOut: %s\n", msg.String())
+					//log.Printf("Ignored: NetworkOut: %s\n", msg.String())
 				}
 				switch msg.(type) {
 				case *messages.EOM:
@@ -70,7 +70,7 @@ netloop:
 			if ok {
 				var _ = msg
 				if state.PrintType(msg.Type()) {
-					log.Printf("%20s %s\n", "Invalid:", msg.String())
+					//log.Printf("%20s %s\n", "Invalid:", msg.String())
 				}
 				continue netloop
 			}
