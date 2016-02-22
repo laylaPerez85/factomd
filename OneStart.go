@@ -25,12 +25,6 @@ func OneStart(state *state.State) {
 		log.Println(err.Error())
 	}
 	
-	btcd.AddInterruptHandler(func() {
-		log.Printf("<Break>\n")
-		log.Printf("Gracefully shutting down the database...\n")
-		state.GetDB().(interfaces.IDatabase).Close()
-	})
-
 	if err := limits.SetLimits(); err != nil {
 		os.Exit(1)
 	}
@@ -41,6 +35,7 @@ func OneStart(state *state.State) {
 	btcd.AddInterruptHandler(func() {
 		log.Printf("<Break>\n")
 		log.Printf("Gracefully shutting down the server...\n")
+		state.GetDB().(interfaces.IDatabase).Close()
 		server.Stop()
 		server.WaitForShutdown()
 	})
@@ -62,7 +57,7 @@ func OneStart(state *state.State) {
 	state.LoadConfig(FactomConfigFilename)
 	FactomServerStart(state)
 	go wsapi.Start(state)
-	go NetworkProcessor(state)
+	go NetworkProcessorOne(state)
 	
 	// Web API runs independent of Factom Servers
 
