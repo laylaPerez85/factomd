@@ -42,20 +42,9 @@ func mainInterruptHandler() {
 			}
 
 			isShutdown = true
-			btcdLog.Infof("Received SIGINT (Ctrl+C).  Shutting down...")
-
+	
 			// Run handlers in LIFO order.
-			for i := range interruptCallbacks {
-				idx := len(interruptCallbacks) - 1 - i
-				callback := interruptCallbacks[idx]
-				callback()
-			}
-
-			// Signal the main goroutine to shutdown.
-			go func() {
-				shutdownChannel <- struct{}{}
-			}()
-
+	
 		case handler := <-addHandlerChannel:
 			// The shutdown signal has already been received, so
 			// just invoke and new handlers immediately.
