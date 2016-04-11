@@ -65,6 +65,12 @@ func SimControl(listenTo int) {
 					f.State.SetOut(false)
 					fmt.Printf("%8s %s\n", f.State.FactomNodeName, f.State.ShortString())
 				}
+				fmt.Println("Fed Servers:")
+				for _, fnode := range fnodes {
+					for _, fed := range fnode.State.GetFedServers() {
+						fmt.Printf("   %10s %x %x\n", fnode.State.FactomNodeName, fnode.State.GetIdentityChainID().Bytes()[:5], fed.GetChainID().Bytes()[:5])
+					}
+				}
 			case 0 == strings.Compare(strings.ToLower(string(b)), "a"):
 				mLog.all = false
 				for _, fnode := range fnodes {
@@ -170,6 +176,7 @@ func SimControl(listenTo int) {
 				os.Stderr.WriteString("Print all messages\n")
 				os.Stderr.WriteString(fmt.Sprint("\r\nSwitching to Node ", listenTo, "\r\n"))
 				wsapi.SetState(fnodes[listenTo].State)
+				mLog.all = false
 			case 0 == strings.Compare(strings.ToLower(string(b)), "s"):
 				for _, fnode := range fnodes {
 					fnode.State.SetOut(false)
@@ -177,7 +184,6 @@ func SimControl(listenTo int) {
 				mLog.all = false
 				msg := messages.NewAddServerMsg(fnodes[listenTo].State)
 				fnodes[listenTo].State.InMsgQueue() <- msg
-				fnodes[listenTo].State.SetOut(true)
 				os.Stderr.WriteString(fmt.Sprintln("Attempting to make", fnodes[listenTo].State.GetFactomNodeName(), "a Leader"))
 			case 0 == strings.Compare(strings.ToLower(string(b)), "netpeer"):
 				i1, err1 := strconv.Atoi(string(cmd[1]))
