@@ -10,8 +10,8 @@ import (
 )
 
 type RevealMatryoshkaHash struct {
-	ChainID interfaces.IHash
-	MHash   interfaces.IHash
+	IdentityChainID interfaces.IHash
+	MHash           interfaces.IHash
 }
 
 var _ interfaces.Printable = (*RevealMatryoshkaHash)(nil)
@@ -30,7 +30,7 @@ func (e *RevealMatryoshkaHash) MarshalBinary() (data []byte, err error) {
 	var buf bytes.Buffer
 
 	buf.Write([]byte{e.Type()})
-	buf.Write(e.ChainID.Bytes())
+	buf.Write(e.IdentityChainID.Bytes())
 	buf.Write(e.MHash.Bytes())
 
 	return buf.Bytes(), nil
@@ -48,8 +48,8 @@ func (e *RevealMatryoshkaHash) UnmarshalBinaryData(data []byte) (newData []byte,
 	}
 
 	newData = newData[1:]
-	e.ChainID = new(primitives.Hash)
-	newData, err = e.ChainID.UnmarshalBinaryData(newData)
+	e.IdentityChainID = new(primitives.Hash)
+	newData, err = e.IdentityChainID.UnmarshalBinaryData(newData)
 	if err != nil {
 		return
 	}
