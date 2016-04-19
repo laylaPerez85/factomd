@@ -20,7 +20,7 @@ func TestRevealMatryoshkaHashMarshalUnmarshal(t *testing.T) {
 		t.Errorf("Invalid IdentityChainID")
 	}
 	if rmh.MHash.IsSameAs(mhash) == false {
-		t.Errorf("Invalid IdentityChainID")
+		t.Errorf("Invalid MHash")
 	}
 	tmp2, err := rmh.MarshalBinary()
 	if err != nil {
@@ -39,6 +39,6 @@ func TestRevealMatryoshkaHashMarshalUnmarshal(t *testing.T) {
 		t.Errorf("Invalid IdentityChainID")
 	}
 	if rmh.MHash.IsSameAs(mhash) == false {
-		t.Errorf("Invalid IdentityChainID")
+		t.Errorf("Invalid MHash")
 	}
 }
