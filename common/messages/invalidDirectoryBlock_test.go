@@ -12,7 +12,7 @@ import (
 	//"github.com/FactomProject/factomd/common/primitives"
 )
 
-func TestMarshalUnmarshalEOM(t *testing.T) {
+func TestMarshalUnmarshalInvalidDirectoryBlock(t *testing.T) {
 	msg := newInvalidDirectoryBlock()
 
 	hex, err := msg.MarshalBinary()
