@@ -12,7 +12,7 @@ import (
 	"github.com/FactomProject/factomd/common/primitives"
 )
 
-func TestMarshalUnmarshalInvalidAck(t *testing.T) {
+func TestMarshalUnmarshalSignatureTimeout(t *testing.T) {
 	msg := newSignatureTimeout()
 
 	hex, err := msg.MarshalBinary()
@@ -50,7 +50,7 @@ func TestMarshalUnmarshalInvalidAck(t *testing.T) {
 	}
 }
 
-func TestSignAndVerifyInvalidAck(t *testing.T) {
+func TestSignAndVerifySignatureTimeout(t *testing.T) {
 	msg := newSignedSignatureTimeout()
 	hex, err := msg.MarshalBinary()
 	if err != nil {
