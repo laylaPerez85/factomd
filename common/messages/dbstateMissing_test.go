@@ -11,7 +11,7 @@ import (
 	. "github.com/FactomProject/factomd/common/messages"
 )
 
-func TestMarshalUnmarshalDataResponse(t *testing.T) {
+func TestMarshalUnmarshalDBStateMissing(t *testing.T) {
 	msg := newDBStateMissing()
 
 	hex, err := msg.MarshalBinary()
