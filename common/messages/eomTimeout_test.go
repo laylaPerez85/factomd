@@ -9,10 +9,10 @@ import (
 
 	"github.com/FactomProject/factomd/common/constants"
 	. "github.com/FactomProject/factomd/common/messages"
-	//"github.com/FactomProject/factomd/common/primitives"
+	"github.com/FactomProject/factomd/common/primitives"
 )
 
-func TestMarshalUnmarshalEOM(t *testing.T) {
+func TestMarshalUnmarshalEOMTimeout(t *testing.T) {
 	msg := newEOMTimeout()
 
 	hex, err := msg.MarshalBinary()
@@ -50,21 +50,20 @@ func TestMarshalUnmarshalEOM(t *testing.T) {
 	}
 }
 
-/*
-func TestSignAndVerifyEOM(t *testing.T) {
-	eom := newSignedEOM()
-	hex, err := eom.MarshalBinary()
+func TestSignAndVerifyEOMTimeout(t *testing.T) {
+	msg := newSignedEOMTimeout()
+	hex, err := msg.MarshalBinary()
 	if err != nil {
 		t.Error(err)
 	}
 	t.Logf("Marshalled - %x", hex)
 
-	t.Logf("Sig - %x", *eom.Signature.GetSignature())
-	if len(*eom.Signature.GetSignature()) == 0 {
+	t.Logf("Sig - %x", *msg.Signature.GetSignature())
+	if len(*msg.Signature.GetSignature()) == 0 {
 		t.Error("Signature not present")
 	}
 
-	valid, err := eom.VerifySignature()
+	valid, err := msg.VerifySignature()
 	if err != nil {
 		t.Error(err)
 	}
@@ -72,46 +71,42 @@ func TestSignAndVerifyEOM(t *testing.T) {
 		t.Error("Signature is not valid")
 	}
 
-	eom2, err := UnmarshalMessage(hex)
+	msg2, err := UnmarshalMessage(hex)
 	if err != nil {
 		t.Error(err)
 	}
 
-	if eom2.Type() != constants.EOM_MSG {
+	if msg2.Type() != constants.EOM_TIMEOUT_MSG {
 		t.Error("Invalid message type unmarshalled")
 	}
-	eomProper := eom2.(*EOM)
 
-	valid, err = eomProper.VerifySignature()
+	valid, err = msg2.(*EOMTimeout).VerifySignature()
 	if err != nil {
 		t.Error(err)
 	}
 	if valid == false {
 		t.Error("Signature 2 is not valid")
 	}
-
-}*/
-
-func newEOMTimeout() *EOMTimeout {
-	eom := new(EOMTimeout)
-	eom.Timestamp.SetTimeNow()
-
-	return eom
 }
 
-/*
-func newSignedEOM() *EOM {
-	ack := newEOM()
+func newEOMTimeout() *EOMTimeout {
+	msg := new(EOMTimeout)
+	msg.Timestamp.SetTimeNow()
+
+	return msg
+}
+
+func newSignedEOMTimeout() *EOMTimeout {
+	msg := newEOMTimeout()
 
 	key, err := primitives.NewPrivateKeyFromHex("07c0d52cb74f4ca3106d80c4a70488426886bccc6ebc10c6bafb37bf8a65f4c38cee85c62a9e48039d4ac294da97943c2001be1539809ea5f54721f0c5477a0a")
 	if err != nil {
 		panic(err)
 	}
-	err = ack.Sign(&key)
+	err = msg.Sign(&key)
 	if err != nil {
 		panic(err)
 	}
 
-	return ack
+	return msg
 }
-*/
