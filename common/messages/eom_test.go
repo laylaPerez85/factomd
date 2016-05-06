@@ -52,19 +52,19 @@ func TestMarshalUnmarshalEOM(t *testing.T) {
 }
 
 func TestSignAndVerifyEOM(t *testing.T) {
-	eom := newSignedEOM()
-	hex, err := eom.MarshalBinary()
+	msg := newSignedEOM()
+	hex, err := msg.MarshalBinary()
 	if err != nil {
 		t.Error(err)
 	}
 	t.Logf("Marshalled - %x", hex)
 
-	t.Logf("Sig - %x", *eom.Signature.GetSignature())
-	if len(*eom.Signature.GetSignature()) == 0 {
+	t.Logf("Sig - %x", *msg.Signature.GetSignature())
+	if len(*msg.Signature.GetSignature()) == 0 {
 		t.Error("Signature not present")
 	}
 
-	valid, err := eom.VerifySignature()
+	valid, err := msg.VerifySignature()
 	if err != nil {
 		t.Error(err)
 	}
@@ -72,24 +72,22 @@ func TestSignAndVerifyEOM(t *testing.T) {
 		t.Error("Signature is not valid")
 	}
 
-	eom2, err := UnmarshalMessage(hex)
+	msg2, err := UnmarshalMessage(hex)
 	if err != nil {
 		t.Error(err)
 	}
 
-	if eom2.Type() != constants.EOM_MSG {
+	if msg2.Type() != constants.EOM_MSG {
 		t.Error("Invalid message type unmarshalled")
 	}
-	eomProper := eom2.(*EOM)
 
-	valid, err = eomProper.VerifySignature()
+	valid, err = msg2.(*EOM).VerifySignature()
 	if err != nil {
 		t.Error(err)
 	}
 	if valid == false {
 		t.Error("Signature 2 is not valid")
 	}
-
 }
 
 func newEOM() *EOM {
