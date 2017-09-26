@@ -5,12 +5,14 @@
 package electionMsgs
 
 import (
+	"bytes"
 	"fmt"
 
 	"github.com/FactomProject/factomd/common/constants"
 	"github.com/FactomProject/factomd/common/interfaces"
 	"github.com/FactomProject/factomd/common/messages/msgbase"
 	"github.com/FactomProject/factomd/common/primitives"
+	"github.com/FactomProject/factomd/elections"
 	"github.com/FactomProject/goleveldb/leveldb/errors"
 	log "github.com/FactomProject/logrus"
 )
@@ -21,18 +23,26 @@ var _ = fmt.Print
 type VolunteerAudit struct {
 	msgbase.MessageBase
 	TS          interfaces.Timestamp // Message Timestamp
-	NName       string               // Server name
+	EOM         bool                 // True if an EOM, false if a DBSig
+	Name        string               // Server name
 	ServerIdx   uint32               // Index of Server replacing
 	ServerID    interfaces.IHash     // Volunteer Server ChainID
 	Weight      interfaces.IHash     // Computed Weight at this DBHeight, Minute, Round
 	DBHeight    uint32               // Directory Block Height that owns this ack
 	Minute      byte                 // Minute (-1 for dbsig)
 	Round       int                  // Voting Round
+	Missing     interfaces.IMsg      // The Missing DBSig or EOM
+	Ack         interfaces.IMsg      // The acknowledgement for the missing message
 	messageHash interfaces.IHash
 }
 
 func (m *VolunteerAudit) ElectionProcess(is interfaces.IState, elect interfaces.IElections) {
+	e := elect.(*elections.Elections)
 	fmt.Printf("eee %10s %s\n", is.GetFactomNodeName(), m.String())
+	idx := e.LeaderIndex(is.GetIdentityChainID())
+	if idx > 0 {
+
+	}
 }
 
 var _ interfaces.IMsg = (*VolunteerAudit)(nil)
@@ -45,7 +55,10 @@ func (a *VolunteerAudit) IsSameAs(msg interfaces.IMsg) bool {
 	if a.TS.GetTimeMilli() != b.TS.GetTimeMilli() {
 		return false
 	}
-	if a.NName != b.NName {
+	if a.Name != b.Name {
+		return false
+	}
+	if a.EOM != b.EOM {
 		return false
 	}
 	if a.ServerIdx != b.ServerIdx {
@@ -67,6 +80,11 @@ func (a *VolunteerAudit) IsSameAs(msg interfaces.IMsg) bool {
 		return false
 	}
 	if a.Minute != b.Minute {
+		return false
+	}
+	binA, errA := a.MarshalBinary()
+	binB, errB := a.MarshalBinary()
+	if errA != nil || errB != nil || bytes.Compare(binA, binB) != 0 {
 		return false
 	}
 	return true
@@ -124,7 +142,6 @@ func (m *VolunteerAudit) LeaderExecute(state interfaces.IState) {
 }
 
 func (m *VolunteerAudit) FollowerExecute(state interfaces.IState) {
-	fmt.Printf("eee %10s %s\n", state.GetFactomNodeName(), m.String())
 	state.ElectionsQueue().Enqueue(m)
 }
 
@@ -150,37 +167,74 @@ func (m *VolunteerAudit) UnmarshalBinaryData(data []byte) (newData []byte, err e
 	}()
 
 	buf := primitives.NewBuffer(data)
-
+cnt := 0;
+	cnt++
+	fmt.Println("Here at",cnt)
 	if t, e := buf.PopByte(); e != nil || t != constants.VOLUNTEERAUDIT {
 		return nil, errors.New("Not a Volunteer Audit type")
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.TS, err = buf.PopTimestamp(); err != nil {
 		return nil, err
 	}
-	if m.NName, err = buf.PopString(); err != nil {
+	cnt++
+	fmt.Println("Here at",cnt)
+	if m.Name, err = buf.PopString(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
+	if m.EOM, err = buf.PopBool(); err != nil {
+		return nil, err
+	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.ServerIdx, err = buf.PopUInt32(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.ServerID, err = buf.PopIHash(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at 7 ",cnt)
 	if m.Weight, err = buf.PopIHash(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.DBHeight, err = buf.PopUInt32(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.VMIndex, err = buf.PopInt(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.Round, err = buf.PopInt(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	if m.Minute, err = buf.PopByte(); err != nil {
 		return nil, err
 	}
+	cnt++
+	fmt.Println("Here at 12 ",cnt)
+	if m.Missing, err = buf.PopMsg(); err != nil {
+		return nil, err
+	}
+	cnt++
+	fmt.Println("Here at",cnt)
+	if m.Ack, err = buf.PopMsg(); err != nil {
+		return nil, err
+	}
+	cnt++
+	fmt.Println("Here at",cnt)
 	return buf.PopBytes()
 }
 
@@ -190,7 +244,6 @@ func (m *VolunteerAudit) UnmarshalBinary(data []byte) error {
 }
 
 func (m *VolunteerAudit) MarshalBinary() (data []byte, err error) {
-
 	var buf primitives.Buffer
 
 	if e := buf.PushByte(constants.VOLUNTEERAUDIT); e != nil {
@@ -199,7 +252,10 @@ func (m *VolunteerAudit) MarshalBinary() (data []byte, err error) {
 	if e := buf.PushTimestamp(m.TS); e != nil {
 		return nil, e
 	}
-	if e := buf.PushString(m.NName); e != nil {
+	if e := buf.PushString(m.Name); e != nil {
+		return nil, e
+	}
+	if e := buf.PushBool(m.EOM); e != nil {
 		return nil, e
 	}
 	if e := buf.PushUInt32(m.ServerIdx); e != nil {
@@ -223,6 +279,12 @@ func (m *VolunteerAudit) MarshalBinary() (data []byte, err error) {
 	if e := buf.PushByte(m.Minute); e != nil {
 		return nil, e
 	}
+	if e := buf.PushMsg(m.Ack); e != nil {
+		return nil, e
+	}
+	if e := buf.PushMsg(m.Missing); e != nil {
+		return nil, e
+	}
 	return buf.DeepCopyBytes(), nil
 }
 
@@ -230,9 +292,10 @@ func (m *VolunteerAudit) String() string {
 	if m.LeaderChainID == nil {
 		m.LeaderChainID = primitives.NewZeroHash()
 	}
-	return fmt.Sprintf("%s %10s ID: %x WT: %x serverIdx: %d vmIdx: %d round: %d dbheight: %d minute: %d ",
+	return fmt.Sprintf("%19s %20s %20s ID: %x WT: %x serverIdx: %d vmIdx: %d round: %d dbheight: %d minute: %d ",
+		m.Name,
 		"Volunteer Audit",
-		m.NName,
+		m.TS.String(),
 		m.ServerID.Bytes()[2:5],
 		m.Weight.Bytes()[2:5],
 		m.ServerIdx,
