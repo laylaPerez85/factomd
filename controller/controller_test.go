@@ -87,6 +87,7 @@ func TestFlipFlop(t *testing.T) {
 	//  0:   1   1
 	//  1:     0.1
 	con.RouteLeaderSetVoteMessage(left, 1, left)
+	fmt.Println(con.ElectionStatus(-1))
 
 	// We need L1 to switch to 2
 	//(Leader 1)
@@ -159,13 +160,15 @@ func TestFlipFlop(t *testing.T) {
 	con.RouteLeaderSetLevelMessage(mid, 2, right)
 	con.RouteLeaderSetLevelMessage(fright, 1, mid)
 
+	return
 	// Print end result
 	fmt.Println(con.GlobalDisplay.String())
 	fmt.Println(con.ElectionStatus(0))
 	fmt.Println(con.ElectionStatus(1))
 	fmt.Println(con.ElectionStatus(2))
 
-	con.Router.Run()
+	con.Shell()
+	//con.Router.Run()
 	fmt.Println("DONE!")
 }
 
