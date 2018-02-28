@@ -48,7 +48,7 @@ func TestMarshalUnmarshalFedVoteProposal(t *testing.T) {
 	}
 
 	// Have volunteer
-	for i := 0; i < 1; i++ {
+	for i := 0; i < 20; i++ {
 		p := NewFedProposalMsg(primitives.RandomHash(), *randomVol())
 		test(p, fmt.Sprintf("%d", i))
 	}
