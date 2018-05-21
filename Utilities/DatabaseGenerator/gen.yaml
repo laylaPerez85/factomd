@@ -27,8 +27,8 @@ entrygenconfig:
     min: 100
     max: 100
   entrysize:
-    min: 9000
-    max: 9000
+    min: 100
+    max: 100
   eblocksperheight:
     min: 10
     max: 10
