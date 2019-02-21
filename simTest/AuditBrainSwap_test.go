@@ -9,7 +9,14 @@ import (
 	. "github.com/FactomProject/factomd/testHelper"
 )
 
-// Test brainswapping a follower  and an audit when the audit is lagging behind
+/*
+Test brainswapping a F <-> A
+
+follower and an audit when the audit is lagging behind
+
+This test is useful for verifying that Leaders can swap without rebooting
+And that Audits can reboot with lag (to prevent a panic if 2 nodes see the same audit heartbeat)
+*/
 func TestAuditBrainSwap(t *testing.T) {
 
 	t.Run("Run Sim", func(t *testing.T) {
